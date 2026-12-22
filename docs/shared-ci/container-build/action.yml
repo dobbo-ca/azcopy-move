@@ -40,13 +40,17 @@ runs:
   using: composite
   steps:
     - name: Set up Docker Buildx
-      uses: docker/setup-buildx-action@v3
+      uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
 
     - name: Log in to registry
       if: inputs.push == 'true'
       shell: bash
+      env:
+        REGISTRY_TOKEN: ${{ inputs.github-token }}
+        REGISTRY: ${{ inputs.registry }}
+        ACTOR: ${{ github.actor }}
       run: |
-        echo "${{ inputs.github-token }}" | docker login ${{ inputs.registry }} -u ${{ github.actor }} --password-stdin
+        echo "${REGISTRY_TOKEN}" | docker login "${REGISTRY}" -u "${ACTOR}" --password-stdin
 
     - name: Build tag args
       id: tags
@@ -74,6 +78,13 @@ runs:
       env:
         BUILD_ARGS: ${{ inputs.build-args }}
         TAG_ARGS: ${{ steps.tags.outputs.args }}
+        PUSH: ${{ inputs.push }}
+        PLATFORMS: ${{ inputs.platforms }}
+        DOCKERFILE: ${{ inputs.dockerfile }}
+        BUILD_CONTEXT: ${{ inputs.context }}
+        REGISTRY: ${{ inputs.registry }}
+        IMAGE: ${{ inputs.image }}
+        TAGS: ${{ inputs.tags }}
       run: |
         set -euo pipefail
         build_arg_flags=()
@@ -89,20 +100,20 @@ runs:
         done <<< "$TAG_ARGS"
 
         push_flag=(--load)
-        if [ "${{ inputs.push }}" = "true" ]; then
+        if [ "${PUSH}" = "true" ]; then
           push_flag=(--push)
         fi
 
         docker buildx build \
-          --platform "${{ inputs.platforms }}" \
-          -f "${{ inputs.dockerfile }}" \
+          --platform "${PLATFORMS}" \
+          -f "${DOCKERFILE}" \
           "${build_arg_flags[@]}" \
           "${tag_flags[@]}" \
           "${push_flag[@]}" \
-          "${{ inputs.context }}"
+          "${BUILD_CONTEXT}"
 
-        if [ "${{ inputs.push }}" = "true" ]; then
-          first_tag="${{ inputs.registry }}/${{ inputs.image }}:$(echo "${{ inputs.tags }}" | head -n1)"
+        if [ "${PUSH}" = "true" ]; then
+          first_tag="${REGISTRY}/${IMAGE}:$(echo "${TAGS}" | head -n1)"
           digest="$(docker buildx imagetools inspect "$first_tag" --format '{{json .Manifest}}' | grep -o '"digest":"[^"]*"' | head -n1 | cut -d'"' -f4)"
           echo "digest=$digest" >> "$GITHUB_OUTPUT"
         else
