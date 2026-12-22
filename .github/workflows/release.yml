@@ -33,12 +33,12 @@ jobs:
       is_beta: ${{ steps.bump.outputs.is_beta }}
       is_release: ${{ steps.bump.outputs.is_release }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
       - name: Resolve image version
         id: bump
-        uses: dobbo-ca/.github/actions/semver-bump@v1
+        uses: dobbo-ca/.github/actions/semver-bump@v1 # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag -- first-party, v1 is the release channel
         with:
           mode: auto
           config: .cliff-image.toml
@@ -51,7 +51,7 @@ jobs:
     if: ${{ needs.image-version.outputs.changed == 'true' && !startsWith(github.ref, 'refs/tags/chart/v') }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
       - name: Read AZCOPY_VERSION from Dockerfile
@@ -60,7 +60,7 @@ jobs:
           v="$(grep -m1 '^ARG AZCOPY_VERSION=' containers/azcopy/Dockerfile | cut -d= -f2)"
           echo "version=$v" >> "$GITHUB_OUTPUT"
       - name: Build and push image
-        uses: dobbo-ca/.github/actions/container-build@v1
+        uses: dobbo-ca/.github/actions/container-build@v1 # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag -- first-party, v1 is the release channel
         with:
           registry: ghcr.io
           image: dobbo-ca/containers/azcopy-move
@@ -85,12 +85,12 @@ jobs:
       is_beta: ${{ steps.bump.outputs.is_beta }}
       is_release: ${{ steps.bump.outputs.is_release }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
       - name: Resolve chart version
         id: bump
-        uses: dobbo-ca/.github/actions/semver-bump@v1
+        uses: dobbo-ca/.github/actions/semver-bump@v1 # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag -- first-party, v1 is the release channel
         with:
           mode: auto
           config: .cliff-chart.toml
@@ -103,7 +103,7 @@ jobs:
     if: ${{ needs.chart-version.outputs.changed == 'true' && !startsWith(github.ref, 'refs/tags/image/v') }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
       - run: git fetch --tags --force
@@ -142,7 +142,7 @@ jobs:
 
       - name: Package and push chart
         if: steps.pin.outputs.skip != 'true'
-        uses: dobbo-ca/.github/actions/helm-build@v1
+        uses: dobbo-ca/.github/actions/helm-build@v1 # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag -- first-party, v1 is the release channel
         with:
           chart-path: helm/azcopy-move
           chart-name: azcopy-move

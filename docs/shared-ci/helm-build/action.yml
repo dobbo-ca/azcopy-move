@@ -41,48 +41,64 @@ runs:
   using: composite
   steps:
     - name: Install Helm
-      uses: azure/setup-helm@v4
+      uses: azure/setup-helm@1a275c3b69536ee54be43f2070a358922e12c8d4 # v4
       with:
         version: '3.15.0'
 
     - name: Lint Helm chart
       shell: bash
-      run: helm lint ${{ inputs.chart-path }}
+      env:
+        CHART_PATH: ${{ inputs.chart-path }}
+      run: helm lint "${CHART_PATH}"
 
     - name: Template chart against each values file
       if: inputs.values-files != ''
       shell: bash
       env:
         VALUES_FILES: ${{ inputs.values-files }}
+        CHART_PATH: ${{ inputs.chart-path }}
       run: |
         set -euo pipefail
         while IFS= read -r vf; do
           [ -n "$vf" ] || continue
           echo "== helm template -f $vf =="
-          helm template test-release ${{ inputs.chart-path }} -f "$vf" > /dev/null
+          helm template test-release "${CHART_PATH}" -f "$vf" > /dev/null
         done <<< "$VALUES_FILES"
 
     - name: Package Helm chart
       id: package
       shell: bash
+      env:
+        APP_VERSION: ${{ inputs.app-version }}
+        CHART_PATH: ${{ inputs.chart-path }}
+        CHART_VERSION: ${{ inputs.version }}
+        CHART_NAME: ${{ inputs.chart-name }}
       run: |
         set -euo pipefail
         app_version_flag=()
-        if [ -n "${{ inputs.app-version }}" ]; then
-          app_version_flag=(--app-version "${{ inputs.app-version }}")
+        if [ -n "${APP_VERSION}" ]; then
+          app_version_flag=(--app-version "${APP_VERSION}")
         fi
-        helm package ${{ inputs.chart-path }} --version ${{ inputs.version }} "${app_version_flag[@]}"
-        CHART_PACKAGE="${{ inputs.chart-name }}-${{ inputs.version }}.tgz"
+        helm package "${CHART_PATH}" --version "${CHART_VERSION}" "${app_version_flag[@]}"
+        CHART_PACKAGE="${CHART_NAME}-${CHART_VERSION}.tgz"
         echo "chart-package=$CHART_PACKAGE" >> "$GITHUB_OUTPUT"
 
     - name: Log in to Container Registry
       if: inputs.push == 'true'
       shell: bash
+      env:
+        REGISTRY_TOKEN: ${{ inputs.github-token }}
+        REGISTRY: ${{ inputs.registry }}
+        ACTOR: ${{ github.actor }}
       run: |
-        echo "${{ inputs.github-token }}" | helm registry login ${{ inputs.registry }} -u ${{ github.actor }} --password-stdin
+        echo "${REGISTRY_TOKEN}" | helm registry login "${REGISTRY}" -u "${ACTOR}" --password-stdin
 
     - name: Push Helm chart to OCI registry
       if: inputs.push == 'true'
       shell: bash
+      env:
+        CHART_PACKAGE_FILE: ${{ steps.package.outputs.chart-package }}
+        REGISTRY: ${{ inputs.registry }}
+        OCI_PATH: ${{ inputs.oci-path }}
       run: |
-        helm push ${{ steps.package.outputs.chart-package }} oci://${{ inputs.registry }}/${{ inputs.oci-path }}
+        helm push "${CHART_PACKAGE_FILE}" "oci://${REGISTRY}/${OCI_PATH}"
