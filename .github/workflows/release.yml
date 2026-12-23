@@ -3,7 +3,7 @@ name: Release
 # Two independent version lines, chart/v* and image/v*, each with its own
 # git-cliff config (.cliff-chart.toml / .cliff-image.toml) and its own
 # semver-bump tag-prefix. Each job below guards on the ref so a chart/v* tag
-# never triggers the image job and vice versa — see docs/shared-ci/README.md.
+# never triggers the image job and vice versa.
 
 on:
   push:
@@ -130,8 +130,7 @@ jobs:
             # No final image/v* release exists yet (e.g. the very first merge
             # to main, or every merge before the first image release). Skip
             # rather than fail so the Release workflow isn't permanently red
-            # while an image line's first release is pending — see
-            # docs/shared-ci/README.md for the ordering.
+            # while an image line's first release is pending.
             echo "::notice::no published image/v* semver tag found yet — skipping chart publish until an image release exists"
             echo "skip=true" >> "$GITHUB_OUTPUT"
             exit 0

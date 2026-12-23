@@ -1,7 +1,6 @@
-# git-cliff config for the chart/v* version line. See docs/shared-ci/README.md
-# and the git-cliff-two-lines verified-assumption notes for why include_paths
-# is plural, why tag_pattern must be anchored, and why the release commit for
-# this line must touch a path under helm/**.
+# git-cliff config for the chart/v* version line. include_paths is plural,
+# tag_pattern must be anchored, and the release commit for this line must touch
+# a path under helm/**.
 #
 # NOTE: [changelog] below (header/body/commit_parsers) is only ever consumed
 # via `--bumped-version`, which ignores it entirely — release.yml has no step
