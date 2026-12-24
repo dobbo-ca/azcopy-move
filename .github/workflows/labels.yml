@@ -1,0 +1,23 @@
+# Labels only: builds and tests nothing. CI is in pr.yml (/ci comment).
+name: labels
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  release-labels:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: write
+    steps:
+      - name: Apply release labels
+        uses: dobbo-ca/.github/actions/release-labels@v1 # nosemgrep: yaml.github-actions.security.github-actions-mutable-action-tag.github-actions-mutable-action-tag -- first-party, v1 is the release channel
+        with:
+          chart-paths: 'helm/**'
+          image-paths: 'containers/**'
+          github-token: ${{ secrets.GITHUB_TOKEN }}

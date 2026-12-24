@@ -8,6 +8,8 @@ name: Release
 on:
   push:
     branches: [main]
+    # Not evaluated for tags.
+    paths: ['containers/**', 'helm/**', '.cliff-*.toml', '.github/workflows/release.yml']
     tags:
       - 'chart/v*'
       - 'image/v*'
